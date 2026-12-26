@@ -149,7 +149,7 @@
         let maxCC = configuration.editing.trsControls[i].highResolution
           ? 95
           : 127;
-        configuration.editing.usbControls[i].cc =
+        configuration.editing.trsControls[i].cc =
           finalCC > maxCC ? maxCC : finalCC;
       }
     }
