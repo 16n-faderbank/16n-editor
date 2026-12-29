@@ -195,7 +195,7 @@
       <div id="extra-controls">
         <div class="left">
           <Button onclick={() => setAllChannels("usb")}
-            >Set all channels to that of channel 1</Button
+            >Set all channels to that of control 1</Button
           ><br />
           <Button onclick={() => setSequentialCCs("usb")}
             >Set CCs sequentially, starting at channel 1</Button
@@ -235,7 +235,7 @@
       <div id="extra-controls">
         <div class="left">
           <Button onclick={() => setAllChannels("trs")}
-            >Set all channels to that of channel 1</Button
+            >Set all channels to that of control 1</Button
           ><br />
           <Button onclick={() => setSequentialCCs("trs")}
             >Set CCs sequentially, starting at channel 1</Button

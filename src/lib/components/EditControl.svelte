@@ -1,5 +1,10 @@
 <script lang="ts">
-  import { deviceHasCapability, labelForControl } from "$lib/configuration";
+  import {
+    availableChannels,
+    deviceHasCapability,
+    labelForChannel,
+    labelForControl,
+  } from "$lib/configuration";
   import { configuration } from "$lib/state/configuration.svelte";
 
   import type { Control, Device } from "$lib/types";
@@ -24,7 +29,15 @@
       ),
   );
 
-  const possibleChannels = Array.from({ length: 16 }, (_, i) => i + 1);
+  // Use the connected device's firmware version: importing a config can
+  // overwrite the version in configuration.editing.
+  let possibleChannels = $derived(
+    availableChannels(
+      device,
+      configuration.current?.firmwareVersion ?? "0.0.0",
+      editControl.channel,
+    ),
+  );
 
   const touchCC = (e: Event) => {
     const targ = e.target as HTMLInputElement;
@@ -54,7 +67,7 @@
   <dd>
     <select bind:value={editControl.channel}>
       {#each possibleChannels as channel}
-        <option value={channel}>{channel}</option>
+        <option value={channel}>{labelForChannel(channel)}</option>
       {/each}
     </select>
   </dd>

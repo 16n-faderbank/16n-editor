@@ -1,6 +1,11 @@
 <script lang="ts">
   import { buttonModeNames, fromMidiNote } from "$lib/buttons";
-  import { labelForButtonControl } from "$lib/configuration";
+  import {
+    availableChannels,
+    labelForButtonControl,
+    labelForChannel,
+  } from "$lib/configuration";
+  import { configuration } from "$lib/state/configuration.svelte";
 
   import type { ButtonControl, Device } from "$lib/types";
 
@@ -12,7 +17,15 @@
 
   let { index, device, editControl = $bindable() }: Props = $props();
 
-  const possibleChannels = Array.from({ length: 16 }, (_, i) => i + 1);
+  // Use the connected device's firmware version: importing a config can
+  // overwrite the version in configuration.editing.
+  let possibleChannels = $derived(
+    availableChannels(
+      device,
+      configuration.current?.firmwareVersion ?? "0.0.0",
+      editControl.channel,
+    ),
+  );
   const possibleCCs = Array.from(Array(128).keys());
 </script>
 
@@ -22,7 +35,7 @@
   <dd>
     <select bind:value={editControl.channel}>
       {#each possibleChannels as channel}
-        <option value={channel}>{channel}</option>
+        <option value={channel}>{labelForChannel(channel)}</option>
       {/each}
     </select>
   </dd>

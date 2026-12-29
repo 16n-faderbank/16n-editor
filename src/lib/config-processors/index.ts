@@ -28,7 +28,7 @@ const processorRegistry: Record<string, ConfigProcessor> = {
   "16n (LC)": processor16n,
   "16nx": processor16n,
   "16rx": processor16n,
-  "8mu2040": processor8mu,
+  "8mu": processor8mu,
   "Oxion development board": processor16n, // Uses 16n-style protocol
 };
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { labelForControl } from "$lib/configuration";
+  import { labelForChannel, labelForControl } from "$lib/configuration";
   import type { Control, Device } from "$lib/types";
 
   interface Props {
@@ -11,6 +11,8 @@
 
   let { control, index, disableValue = false, device }: Props = $props();
 
+  let isOff = $derived(control.channel === 0);
+
   let barHeight = $derived(
     control.highResolution ? (control.val || 0) >> 7 : control.val,
   );
@@ -21,11 +23,15 @@
 <dl class="config-column">
   <dt class="index">{@html labelForControl(device, index)}</dt>
   <dt>Channel</dt>
-  <dd>{control.channel}</dd>
+  <dd class:off={isOff}>{labelForChannel(control.channel)}</dd>
   <dt>CC</dt>
-  <dd>
-    {control.cc}
-    {#if control.highResolution}
+  <dd title={isOff ? `Off (stored CC: ${control.cc})` : undefined}>
+    {#if isOff}
+      &nbsp;
+    {:else}
+      {control.cc}
+    {/if}
+    {#if control.highResolution && !isOff}
       <span
         class="hires"
         title="This channel is in high-resolution mode, meaning it also uses a 'shadow' CC, 32 above the main CC"
@@ -38,18 +44,22 @@
     <dt>Value</dt>
     <dd class="display">
       <div class="inner">
-        {#if control.val !== undefined}
-          <span
-            class={{
-              controlval: true,
-              highresolution: control.highResolution,
-              lowvalue: control.val < overUnderThreshold,
-            }}
-          >
-            {control.val}
-          </span>
+        {#if isOff}
+          <div class="off-bar">OFF</div>
+        {:else}
+          {#if control.val !== undefined}
+            <span
+              class={{
+                controlval: true,
+                highresolution: control.highResolution,
+                lowvalue: control.val < overUnderThreshold,
+              }}
+            >
+              {control.val}
+            </span>
+          {/if}
+          <div class="bar" style="height: {barHeight}px"></div>
         {/if}
-        <div class="bar" style="height: {barHeight}px"></div>
       </div>
     </dd>
   {/if}
@@ -90,6 +100,22 @@
     display: block;
     width: 35px;
     margin: 0 auto;
+  }
+
+  .off-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 35px;
+    height: 127px;
+    margin: 0 auto;
+    background: #ddd;
+    color: #767676;
+    font-size: 0.75rem;
+  }
+
+  dd.off {
+    color: #767676;
   }
 
   .inner {

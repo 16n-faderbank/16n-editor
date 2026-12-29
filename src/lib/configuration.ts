@@ -179,6 +179,38 @@ export const isConfigForDevice = (
   return false;
 };
 
+const usesChannelZero = (config: ControllerConfiguration) =>
+  [
+    config.usbControls,
+    config.trsControls,
+    config.usbButtonControls,
+    config.trsButtonControls,
+  ].some((controls) => controls?.some((control) => control?.channel === 0));
+
+// Returns an error message if the file turns controls off (channel 0) but the
+// connected device can't handle that. `config` must be the connected device's
+// configuration: the firmware version in the file may be different.
+export const channelZeroImportError = (
+  config: ControllerConfiguration,
+  json: ControllerConfiguration,
+) => {
+  const device = deviceForId(config.deviceId) as Device;
+
+  if (
+    !usesChannelZero(json) ||
+    deviceHasCapability(device, "supportsChannelZero", config.firmwareVersion)
+  ) {
+    return false;
+  }
+
+  const requiredVersion = device.capabilities.supportsChannelZero;
+  const problem = `Cannot import - this data file has controls set to "Off" (channel 0)`;
+
+  return requiredVersion
+    ? `${problem}, which needs ${device.name} firmware ${requiredVersion} or later. Your device is running ${config.firmwareVersion}; please update its firmware and try again.`
+    : `${problem}, which the ${device.name} does not support.`;
+};
+
 export const updateFromJson = (
   config: ControllerConfiguration,
   json: ControllerConfiguration,
@@ -261,6 +293,29 @@ export const deviceHasCapability = (
   }
 
   return gte(firmwareVersion, device.capabilities[capability]);
+};
+
+// Channels are stored as 1-16; 0 means "Off" (send nothing).
+export const labelForChannel = (channel: number) =>
+  channel === 0 ? "Off" : `${channel}`;
+
+export const availableChannels = (
+  device: Device,
+  firmwareVersion: string,
+  currentChannel: number,
+) => {
+  const channels = Array.from({ length: 16 }, (_, i) => i + 1);
+
+  // If a control is already off, always list "Off", even if the firmware
+  // doesn't support it: otherwise its dropdown would be blank.
+  if (
+    currentChannel === 0 ||
+    deviceHasCapability(device, "supportsChannelZero", firmwareVersion)
+  ) {
+    return [0, ...channels];
+  }
+
+  return channels;
 };
 
 export const labelForControl = (device: Device, controlIndex: number) => {

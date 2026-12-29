@@ -1,4 +1,5 @@
 import {
+  channelZeroImportError,
   configToJsonString,
   deviceForId,
   isConfigForDevice,
@@ -25,10 +26,9 @@ export const importConfig = (
 
       reader.addEventListener("load", () => {
         const newConfigData = JSON.parse(reader.result as string);
-        const invalidConfig = isConfigForDevice(
-          currentEditConfig,
-          newConfigData,
-        );
+        const invalidConfig =
+          isConfigForDevice(currentEditConfig, newConfigData) ||
+          channelZeroImportError(currentConfig, newConfigData);
 
         if (invalidConfig) {
           alert(invalidConfig);

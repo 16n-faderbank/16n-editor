@@ -43,7 +43,8 @@ export type DeviceCapability =
   | "i2c"
   | "faderCalibration"
   | "highResolution"
-  | "banks";
+  | "banks"
+  | "supportsChannelZero";
 
 export type Device = {
   name: string;
