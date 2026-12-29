@@ -179,6 +179,38 @@ export const isConfigForDevice = (
   return false;
 };
 
+const usesChannelZero = (config: ControllerConfiguration) =>
+  [
+    config.usbControls,
+    config.trsControls,
+    config.usbButtonControls,
+    config.trsButtonControls,
+  ].some((controls) => controls?.some((control) => control?.channel === 0));
+
+// Returns an error message if the file turns controls off (channel 0) but the
+// connected device can't handle that. `config` must be the connected device's
+// configuration: the firmware version in the file may be different.
+export const channelZeroImportError = (
+  config: ControllerConfiguration,
+  json: ControllerConfiguration,
+) => {
+  const device = deviceForId(config.deviceId) as Device;
+
+  if (
+    !usesChannelZero(json) ||
+    deviceHasCapability(device, "supportsChannelZero", config.firmwareVersion)
+  ) {
+    return false;
+  }
+
+  const requiredVersion = device.capabilities.supportsChannelZero;
+  const problem = `Cannot import - this data file has controls set to "Off" (channel 0)`;
+
+  return requiredVersion
+    ? `${problem}, which needs ${device.name} firmware ${requiredVersion} or later. Your device is running ${config.firmwareVersion}; please update its firmware and try again.`
+    : `${problem}, which the ${device.name} does not support.`;
+};
+
 export const updateFromJson = (
   config: ControllerConfiguration,
   json: ControllerConfiguration,
