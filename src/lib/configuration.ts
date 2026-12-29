@@ -263,6 +263,29 @@ export const deviceHasCapability = (
   return gte(firmwareVersion, device.capabilities[capability]);
 };
 
+// Channels are stored as 1-16; 0 means "Off" (send nothing).
+export const labelForChannel = (channel: number) =>
+  channel === 0 ? "Off" : `${channel}`;
+
+export const availableChannels = (
+  device: Device,
+  firmwareVersion: string,
+  currentChannel: number,
+) => {
+  const channels = Array.from({ length: 16 }, (_, i) => i + 1);
+
+  // If a control is already off, always list "Off", even if the firmware
+  // doesn't support it: otherwise its dropdown would be blank.
+  if (
+    currentChannel === 0 ||
+    deviceHasCapability(device, "supportsChannelZero", firmwareVersion)
+  ) {
+    return [0, ...channels];
+  }
+
+  return channels;
+};
+
 export const labelForControl = (device: Device, controlIndex: number) => {
   if (!device.controlLabels) {
     return `Control<br/> ${controlIndex + 1}`;
