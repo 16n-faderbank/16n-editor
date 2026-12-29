@@ -2,7 +2,7 @@ import type { Control, ControllerConfiguration, Device } from "$lib/types";
 import { parseFirmwareVersion } from "./shared";
 
 /**
- * Config processor for 8mu2040 devices
+ * Config processor for 8mu devices
  */
 
 // 8mu v1 firmware writes "SAMD" into four bytes that are reserved in the

@@ -63,14 +63,15 @@
     "firmwareUrl": "https://github.com/16n-faderbank/16next_firmware/releases/latest"
   },
   {
-    "name": "8mu2040",
+    "name": "8mu",
     "controlCount": 16,
     "buttonCount": 4,
     "capabilities": {
       "8muLed": true,
       "softwareTrsToggle": true,
       "midiThru": true,
-      "banks": 8
+      "banks": 8,
+      "supportsChannelZero": "1.6.0"
     },
     "latestFirmwareVersion": "1.1.0",
     "controlLabels": [
